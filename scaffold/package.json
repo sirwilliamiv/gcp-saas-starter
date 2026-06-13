@@ -1,0 +1,20 @@
+{
+  "name": "__APP_NAME__",
+  "version": "0.1.0",
+  "private": true,
+  "description": "__APP_NAME__ — GCP/Cloud Run SaaS app generated from gcp-saas-starter.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.7.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "validate": "pnpm run typecheck && pnpm run validate:terraform && pnpm run validate:portfolio",
+    "validate:terraform": "node -e \"const{execSync}=require('child_process');const fs=require('fs');const dir='terraform/envs/dev';if(!fs.existsSync(dir)){console.log('skip: '+dir+' not present');process.exit(0)}let tf='';try{execSync('command -v terraform',{stdio:'ignore'});tf='terraform'}catch{}if(!tf){try{execSync('command -v tofu',{stdio:'ignore'});tf='tofu'}catch{}}if(!tf){console.log('skip: neither terraform nor tofu on PATH');process.exit(0)}execSync(tf+' init -backend=false -input=false',{cwd:dir,stdio:'inherit'});execSync(tf+' validate',{cwd:dir,stdio:'inherit'})\"",
+    "validate:portfolio": "node schema/validate-portfolio.mjs .ops/portfolio.json",
+    "portfolio-register": "node schema/validate-portfolio.mjs .ops/portfolio.json && gcloud storage cp .ops/portfolio.json gs://founder-ops-registry/__APP_NAME__.json"
+  }
+}

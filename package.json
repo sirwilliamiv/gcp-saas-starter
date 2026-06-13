@@ -1,0 +1,10 @@
+{
+  "name": "gcp-saas-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Template repo: generate GCP/Cloud Run SaaS projects from scaffold/.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "tokens:check": "node -e \"const t=require('./scaffold/.tokens.json');const req=['__APP_NAME__','__PROJECT_PREFIX__','__REGION__','__GITHUB_OWNER__','__GITHUB_REPO__'];const have=new Set(t.requiredTokens||[]);const missing=req.filter(x=>!have.has(x));if(missing.length){console.error('missing tokens:',missing.join(', '));process.exit(1)}console.log('tokens OK')\""
+  }
+}

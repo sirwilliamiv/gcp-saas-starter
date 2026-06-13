@@ -1,0 +1,32 @@
+# Cloud Build — build & push the __APP_NAME__-web image to Artifact Registry.
+# Image: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-web:<tag>
+# NEXT_PUBLIC_* are baked at build time, so NEXT_PUBLIC_API_URL is passed as a
+# docker --build-arg (sourced from the _NEXT_PUBLIC_API_URL substitution).
+# Build context is the repo root; the web Dockerfile lives at apps/web/Dockerfile.
+
+substitutions:
+  _REGION: __REGION__
+  _TAG: latest
+  _NEXT_PUBLIC_API_URL: ""
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-web:${_TAG}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-web:${SHORT_SHA}"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - apps/web/Dockerfile
+      - --build-arg
+      - "NEXT_PUBLIC_API_URL=${_NEXT_PUBLIC_API_URL}"
+      - -t
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-web:${_TAG}"
+      - -t
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-web:${SHORT_SHA}"
+      - .

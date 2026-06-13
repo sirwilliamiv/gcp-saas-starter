@@ -1,0 +1,9 @@
+{
+  "requiredTokens": [
+    "__APP_NAME__",
+    "__PROJECT_PREFIX__",
+    "__REGION__",
+    "__GITHUB_OWNER__",
+    "__GITHUB_REPO__"
+  ]
+}

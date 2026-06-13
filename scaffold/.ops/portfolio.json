@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "app": "__APP_NAME__",
+  "displayName": "__APP_NAME__",
+  "repo": "github.com/__GITHUB_OWNER__/__GITHUB_REPO__",
+  "managedBy": "gcp-saas-starter",
+  "environments": [
+    {
+      "env": "dev",
+      "projectId": "__PROJECT_PREFIX__-dev",
+      "region": "__REGION__",
+      "budgetMonthlyUsd": 25,
+      "services": {
+        "api": { "type": "cloud-run", "name": "__APP_NAME__-api" },
+        "web": { "type": "cloud-run", "name": "__APP_NAME__-web" }
+      },
+      "database": { "provider": "neon", "branch": "dev" }
+    },
+    {
+      "env": "staging",
+      "projectId": "__PROJECT_PREFIX__-staging",
+      "region": "__REGION__",
+      "budgetMonthlyUsd": 50,
+      "services": {
+        "api": { "type": "cloud-run", "name": "__APP_NAME__-api" },
+        "web": { "type": "cloud-run", "name": "__APP_NAME__-web" }
+      },
+      "database": { "provider": "neon", "branch": "staging" }
+    },
+    {
+      "env": "prod",
+      "projectId": "__PROJECT_PREFIX__-prod",
+      "region": "__REGION__",
+      "budgetMonthlyUsd": 150,
+      "services": {
+        "api": { "type": "cloud-run", "name": "__APP_NAME__-api" },
+        "web": { "type": "cloud-run", "name": "__APP_NAME__-web" }
+      },
+      "database": { "provider": "neon", "branch": "main" }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# Bootstrap variables. Copy to terraform.tfvars and fill in.
+# NEVER put secret VALUES here — this file (and tfstate) must contain containers + IAM only.
+
+# GCP project id prefix. Per-env projects become <project_prefix>-dev|staging|prod.
+project_prefix = "__PROJECT_PREFIX__"
+
+# Application name (kebab). Used in service/secret/label names.
+app = "__APP_NAME__"
+
+# When false (default), projects are assumed to already exist and only APIs are enabled.
+# Set true to have Terraform create the projects (requires org_id or folder_id + billing).
+create_projects = false
+
+# Only used when create_projects = true (mutually exclusive: set exactly one).
+org_id    = null # e.g. "123456789012"
+folder_id = null # e.g. "987654321098"
+
+# Billing account to associate (required when create_projects = true).
+billing_account = "000000-000000-000000"
+
+# Owner label value applied to every resource.
+owner = "billy@proedu.me"
+
+# Default region.
+region = "__REGION__"
+
+# GitHub repo for Workload Identity Federation (CI deploys).
+github_owner = "__GITHUB_OWNER__"
+github_repo  = "__GITHUB_REPO__"

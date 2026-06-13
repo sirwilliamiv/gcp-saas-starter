@@ -1,0 +1,13 @@
+{
+  "name": "@__APP_NAME__/db",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "prisma": "^6.9.0"
+  }
+}

@@ -1,0 +1,30 @@
+# Dependencies / build output
+node_modules/
+dist/
+.next/
+
+# Terraform / OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+# Keep the dependency lock committed:
+!.terraform.lock.hcl
+
+# Env files (never commit real secrets) — but keep *.example
+.env
+.env.*
+!.env.example
+!.env.*.example
+!*.example
+
+# 1Password exports / secret dumps
+*.op-export
+op-export-*
+
+# Logs
+*.log
+
+# OS cruft
+.DS_Store

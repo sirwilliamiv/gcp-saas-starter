@@ -1,0 +1,28 @@
+# Cloud Build — build & push the __APP_NAME__-api image to Artifact Registry.
+# Image: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-api:<tag>
+# Build context is the repo root; the API Dockerfile lives at apps/api/Dockerfile
+# and COPYs root manifests + workspace packages.
+
+substitutions:
+  _REGION: __REGION__
+  _TAG: latest
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-api:${_TAG}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-api:${SHORT_SHA}"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - apps/api/Dockerfile
+      - -t
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-api:${_TAG}"
+      - -t
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/app/__APP_NAME__-api:${SHORT_SHA}"
+      - .
