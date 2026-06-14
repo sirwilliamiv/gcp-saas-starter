@@ -15,3 +15,6 @@ web_image = "__REGION__-docker.pkg.dev/__PROJECT_PREFIX__-prod/app/__APP_NAME__-
 # Scaling: prod = always at least one warm instance.
 min_instances = 1
 max_instances = 4
+
+# Public access. Set false in orgs with Domain Restricted Sharing (then invoke via IAM/IAP).
+allow_unauthenticated = true

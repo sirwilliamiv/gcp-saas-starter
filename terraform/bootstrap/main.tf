@@ -14,7 +14,7 @@ locals {
   # `env` is merged per-resource below; the base set carries app/owner/managed_by.
   base_labels = {
     app        = var.app
-    owner      = var.owner
+    owner      = lower(replace(replace(var.owner, "@", "_"), ".", "_"))
     managed_by = "gcp-saas-starter"
   }
 

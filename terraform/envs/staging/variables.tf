@@ -55,3 +55,9 @@ variable "web_public_api_url" {
   default     = ""
   description = "Public URL of the api service, threaded to web as NEXT_PUBLIC_API_URL."
 }
+
+variable "allow_unauthenticated" {
+  type        = bool
+  default     = true
+  description = "Public (allUsers) invoker. Set false in orgs with Domain Restricted Sharing."
+}

@@ -3,7 +3,7 @@ locals {
     {
       app        = var.app
       env        = var.env
-      owner      = var.owner
+      owner      = lower(replace(replace(var.owner, "@", "_"), ".", "_"))
       managed_by = "gcp-saas-starter"
     },
     var.labels,

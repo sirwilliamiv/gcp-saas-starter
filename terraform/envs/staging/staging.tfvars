@@ -15,3 +15,6 @@ web_image = "__REGION__-docker.pkg.dev/__PROJECT_PREFIX__-staging/app/__APP_NAME
 # Scaling: staging = scale to zero.
 min_instances = 0
 max_instances = 4
+
+# Public access. Set false in orgs with Domain Restricted Sharing (then invoke via IAM/IAP).
+allow_unauthenticated = true

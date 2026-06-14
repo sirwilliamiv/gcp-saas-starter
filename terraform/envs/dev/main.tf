@@ -9,7 +9,7 @@ locals {
   labels = {
     app        = var.app
     env        = var.env
-    owner      = var.owner
+    owner      = lower(replace(replace(var.owner, "@", "_"), ".", "_"))
     managed_by = "gcp-saas-starter"
   }
 
@@ -38,7 +38,7 @@ module "api" {
   min_instances         = var.min_instances
   max_instances         = var.max_instances
   service_account_email = var.runtime_service_account_email
-  allow_unauthenticated = true
+  allow_unauthenticated = var.allow_unauthenticated
 
   env = {
     NODE_ENV = "production"
@@ -60,7 +60,7 @@ module "web" {
   min_instances         = var.min_instances
   max_instances         = var.max_instances
   service_account_email = var.runtime_service_account_email
-  allow_unauthenticated = true
+  allow_unauthenticated = var.allow_unauthenticated
 
   env = {
     NODE_ENV            = "production"
