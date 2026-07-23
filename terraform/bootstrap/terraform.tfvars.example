@@ -27,3 +27,7 @@ region = "__REGION__"
 # GitHub repo for Workload Identity Federation (CI deploys).
 github_owner = "__GITHUB_OWNER__"
 github_repo  = "__GITHUB_REPO__"
+
+# Monthly budget (USD) per env project — alerts billing admins at 50/90/100%.
+# 0 disables budgets.
+budget_amount_usd = 0

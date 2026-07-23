@@ -1,3 +1,4 @@
-# This template repo is not itself a pnpm workspace.
 # Generated projects (under scaffold/) ship their own pnpm-workspace.yaml.
-packages: []
+# The template repo's only package is the MCP server.
+packages:
+  - mcp
