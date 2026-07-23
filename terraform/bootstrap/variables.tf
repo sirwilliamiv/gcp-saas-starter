@@ -51,3 +51,9 @@ variable "app" {
   type        = string
   description = "Application name (kebab). Used in service/secret/label names."
 }
+
+variable "budget_amount_usd" {
+  type        = number
+  default     = 0
+  description = "Monthly budget (USD) per env project, alerting billing admins at 50/90/100%. 0 disables budgets."
+}

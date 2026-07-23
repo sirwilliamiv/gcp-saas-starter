@@ -27,6 +27,8 @@ locals {
     "iam.googleapis.com",
     "serviceusage.googleapis.com",
     "storage.googleapis.com",
+    "monitoring.googleapis.com",
+    "billingbudgets.googleapis.com",
   ]
 
   # Standard secret containers (keys only — values live in 1Password).
@@ -98,8 +100,9 @@ module "artifact_registry" {
 }
 
 ###############################################################################
-# Runtime service account: <app>-run
-# Cloud Run identity; needs to read secrets at runtime.
+# Runtime service account (api): <app>-run
+# Cloud Run identity for the api service. Secret access is granted PER-SECRET
+# by the secret module below — no project-level secretAccessor.
 ###############################################################################
 module "runtime_sa" {
   source   = "../modules/service-account"
@@ -110,7 +113,24 @@ module "runtime_sa" {
   display_name = "${var.app} Cloud Run runtime (${each.value})"
   roles = [
     "roles/run.invoker",
-    "roles/secretmanager.secretAccessor",
+  ]
+  labels = merge(local.base_labels, { env = each.value })
+}
+
+###############################################################################
+# Runtime service account (web): <app>-web
+# Separate identity so web cannot read api secrets (DB URL, session secret).
+# run.invoker allows authenticated web -> api calls when api is not public.
+###############################################################################
+module "web_runtime_sa" {
+  source   = "../modules/service-account"
+  for_each = toset(local.envs)
+
+  project_id   = module.project[each.value].project_id
+  account_id   = "${var.app}-web"
+  display_name = "${var.app} Cloud Run web runtime (${each.value})"
+  roles = [
+    "roles/run.invoker",
   ]
   labels = merge(local.base_labels, { env = each.value })
 }
@@ -131,13 +151,14 @@ module "deploy_sa" {
     "roles/artifactregistry.writer",
     "roles/cloudbuild.builds.editor",
     "roles/iam.serviceAccountUser",
-    "roles/secretmanager.secretAccessor",
   ]
   wif = {
     pool_id      = "${var.app}-gh-pool"
     provider_id  = "${var.app}-gh-provider"
     github_owner = var.github_owner
     github_repo  = var.github_repo
+    # prod deploys only from main; dev/staging accept any ref.
+    allowed_ref = each.value == "prod" ? "refs/heads/main" : null
   }
   labels = merge(local.base_labels, { env = each.value })
 }
@@ -154,4 +175,36 @@ module "secret" {
   secret_id         = "${var.app}-${each.value.key}"
   accessor_sa_email = module.runtime_sa[each.value.env].email
   labels            = merge(local.base_labels, { env = each.value.env })
+}
+
+###############################################################################
+# Per-env billing budget (email alerts to billing admins at 50/90/100%).
+# Disabled when budget_amount_usd = 0.
+###############################################################################
+resource "google_billing_budget" "env" {
+  for_each = var.budget_amount_usd > 0 ? toset(local.envs) : toset([])
+
+  billing_account = var.billing_account
+  display_name    = "${var.app}-${each.value} monthly budget"
+
+  budget_filter {
+    projects = ["projects/${module.project[each.value].project_number}"]
+  }
+
+  amount {
+    specified_amount {
+      currency_code = "USD"
+      units         = tostring(var.budget_amount_usd)
+    }
+  }
+
+  threshold_rules {
+    threshold_percent = 0.5
+  }
+  threshold_rules {
+    threshold_percent = 0.9
+  }
+  threshold_rules {
+    threshold_percent = 1.0
+  }
 }

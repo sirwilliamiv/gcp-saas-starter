@@ -42,7 +42,8 @@ verified 200; portfolio registered to GCS; tfstate scanned clean.
 1. **Invalid label value** — `owner = "billy@proedu.me"` violates GCP label format (`@`/`.`). Now sanitized:
    `lower(replace(replace(var.owner,"@","_"),".","_"))` in all env locals + project module.
 2. **Org Domain-Restricted-Sharing** blocks the `allUsers` public-invoker binding. Made
-   `allow_unauthenticated` a real env variable (default true; set false here) so DRS orgs deploy private.
+   public access a real env variable (default true; set false here) so DRS orgs deploy private —
+   now split per service as `allow_unauthenticated_api` / `allow_unauthenticated_web`.
 
 ### Environment caveats (this machine / org), not starter defects
 - **1Password**: `op` desktop integration off → couldn't pull from it non-interactively. For this smoke,

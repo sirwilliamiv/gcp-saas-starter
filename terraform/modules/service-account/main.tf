@@ -36,9 +36,15 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "google.subject"       = "assertion.sub"
     "attribute.actor"      = "assertion.actor"
     "attribute.repository" = "assertion.repository"
+    "attribute.ref"        = "assertion.ref"
   }
 
-  attribute_condition = "assertion.repository == \"${var.wif.github_owner}/${var.wif.github_repo}\""
+  # Repo match always; ref match only when allowed_ref is set (prod pins to
+  # refs/heads/main so PR/branch workflows cannot impersonate the deploy SA).
+  attribute_condition = join(" && ", compact([
+    "assertion.repository == \"${var.wif.github_owner}/${var.wif.github_repo}\"",
+    var.wif.allowed_ref == null ? "" : "assertion.ref == \"${var.wif.allowed_ref}\"",
+  ]))
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"

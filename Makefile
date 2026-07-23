@@ -10,7 +10,7 @@ TF := $(shell command -v terraform 2>/dev/null || command -v tofu 2>/dev/null)
 TOKENS_FILE := scaffold/.tokens.json
 GENERATOR := bin/new-project.sh
 
-.PHONY: help new fmt validate destroy
+.PHONY: help new fmt validate destroy bootstrap-migrate-state
 
 help: ## Show this help
 	@echo "gcp-saas-starter — template targets:"
@@ -47,6 +47,21 @@ validate: ## Lint the scaffold token manifest (template-level validate)
 	done
 	@test -x "$(GENERATOR)" || { echo "error: $(GENERATOR) is not executable" >&2; exit 1; }
 	@echo "OK: token manifest present with all required tokens; generator is executable."
+
+bootstrap-migrate-state: ## Migrate bootstrap local state into GCS: make bootstrap-migrate-state BUCKET=<prefix>-dev-tfstate
+	@if [ -z "$(BUCKET)" ]; then \
+		echo "error: BUCKET is required, e.g. make bootstrap-migrate-state BUCKET=myapp-dev-tfstate" >&2; \
+		exit 1; \
+	fi
+	@if [ -z "$(TF)" ]; then \
+		echo "error: neither terraform nor tofu found on PATH" >&2; \
+		exit 1; \
+	fi
+	@printf 'terraform {\n  backend "gcs" {\n    bucket = "%s"\n    prefix = "bootstrap"\n  }\n}\n' "$(BUCKET)" \
+		> terraform/bootstrap/backend_override.tf
+	@echo ">> wrote terraform/bootstrap/backend_override.tf (bucket=$(BUCKET))"
+	cd terraform/bootstrap && $(TF) init -migrate-state
+	@echo ">> bootstrap state now lives in gs://$(BUCKET)/bootstrap. Run this ONCE, right after the first apply creates the buckets."
 
 destroy: ## (guarded) Refuses unless DESTROY_OK=true
 	@if [ "$(DESTROY_OK)" != "true" ]; then \

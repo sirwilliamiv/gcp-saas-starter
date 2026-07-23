@@ -25,6 +25,13 @@ resource "google_project" "this" {
   }
 }
 
+# Existing-project mode still needs the project number (for billing budgets).
+data "google_project" "existing" {
+  count = var.create_project ? 0 : 1
+
+  project_id = var.project_id
+}
+
 resource "google_project_service" "this" {
   for_each = toset(var.activate_apis)
 

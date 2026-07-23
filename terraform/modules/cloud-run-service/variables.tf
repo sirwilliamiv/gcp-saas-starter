@@ -76,9 +76,12 @@ variable "env" {
 }
 
 variable "secrets" {
-  type        = map(string)
+  type = map(object({
+    secret  = string
+    version = optional(string, "latest")
+  }))
   default     = {}
-  description = "Secret env vars (ENV_VAR => Secret Manager secret_id). Wired as secret_key_ref version=latest."
+  description = "Secret env vars (ENV_VAR => { secret = Secret Manager secret_id, version = pin or \"latest\" }). Pin versions in prod for deterministic rollback."
 }
 
 variable "streaming" {

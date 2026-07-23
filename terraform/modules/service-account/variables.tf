@@ -25,9 +25,10 @@ variable "wif" {
     provider_id  = string
     github_owner = string
     github_repo  = string
+    allowed_ref  = optional(string)
   })
   default     = null
-  description = "Optional Workload Identity Federation config for GitHub Actions OIDC. When set, creates a pool + GitHub provider and allows the named repo to impersonate this SA."
+  description = "Optional Workload Identity Federation config for GitHub Actions OIDC. When set, creates a pool + GitHub provider and allows the named repo to impersonate this SA. When allowed_ref is set (e.g. refs/heads/main), only workflows running on that git ref can exchange tokens."
 }
 
 variable "labels" {

@@ -19,3 +19,9 @@ variable "labels" {
   default     = {}
   description = "Labels applied to the state bucket."
 }
+
+variable "noncurrent_version_retention_days" {
+  type        = number
+  default     = 30
+  description = "Days to retain noncurrent (superseded) state object versions before deletion."
+}

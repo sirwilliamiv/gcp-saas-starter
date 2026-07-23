@@ -14,8 +14,13 @@ output "registry_hosts" {
 }
 
 output "runtime_sa_emails" {
-  description = "Per-env Cloud Run runtime service account emails."
+  description = "Per-env Cloud Run runtime (api) service account emails."
   value       = { for env in local.envs : env => module.runtime_sa[env].email }
+}
+
+output "web_runtime_sa_emails" {
+  description = "Per-env Cloud Run web runtime service account emails."
+  value       = { for env in local.envs : env => module.web_runtime_sa[env].email }
 }
 
 output "deploy_sa_emails" {

@@ -26,7 +26,12 @@ variable "owner" {
 
 variable "runtime_service_account_email" {
   type        = string
-  description = "Email of the Cloud Run runtime service account (<app>-run@...), from bootstrap output."
+  description = "Email of the api runtime service account (<app>-run@...), from bootstrap output runtime_sa_emails."
+}
+
+variable "web_runtime_service_account_email" {
+  type        = string
+  description = "Email of the web runtime service account (<app>-web@...), from bootstrap output web_runtime_sa_emails."
 }
 
 variable "api_image" {
@@ -56,8 +61,20 @@ variable "web_public_api_url" {
   description = "Public URL of the api service, threaded to web as NEXT_PUBLIC_API_URL."
 }
 
-variable "allow_unauthenticated" {
+variable "allow_unauthenticated_api" {
   type        = bool
   default     = true
-  description = "Public (allUsers) invoker. Set false in orgs with Domain Restricted Sharing."
+  description = "Public (allUsers) invoker on the api service. Set false in orgs with Domain Restricted Sharing."
+}
+
+variable "allow_unauthenticated_web" {
+  type        = bool
+  default     = true
+  description = "Public (allUsers) invoker on the web service. Set false in orgs with Domain Restricted Sharing."
+}
+
+variable "alert_email" {
+  type        = string
+  default     = ""
+  description = "Email address for uptime alerts. Empty string disables uptime checks + alerting."
 }

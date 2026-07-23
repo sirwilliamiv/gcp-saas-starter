@@ -11,12 +11,11 @@ terraform {
   # config that CREATES the per-env tfstate buckets, so it cannot store its own
   # state in a bucket that does not yet exist.
   #
-  # To migrate bootstrap state into GCS after the buckets exist, add a backend
-  # block like the following and run `tofu init -migrate-state`:
+  # IMPORTANT: migrate to GCS immediately after the FIRST apply (local state
+  # here owns all projects/IAM/WIF — do not leave it on one laptop):
   #
-  #   backend "gcs" {
-  #     bucket = "<project_prefix>-dev-tfstate"
-  #     prefix = "bootstrap"
-  #   }
+  #   make bootstrap-migrate-state BUCKET=<project_prefix>-dev-tfstate
+  #
+  # That writes backend_override.tf (commit it) and runs init -migrate-state.
   backend "local" {}
 }
